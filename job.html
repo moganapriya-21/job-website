@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Website</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff;
+      color: #4b0082;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #6a0dad;
+      color: white;
+      padding: 30px 15px;
+      text-align: center;
+    }
+    header h1 { font-size: 3rem; margin: 0 0 10px; }
+    header p { font-size: 1.2rem; font-style: italic; max-width: 600px; margin: 0 auto; }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #a569bd;
+      border-bottom: 3px solid #4b0082;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 15px 25px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      border-bottom: 3px solid transparent;
+    }
+    nav button:hover,
+    nav button.active {
+      background-color: #4b0082;
+      border-bottom: 3px solid #fff;
+    }
+
+    main { flex-grow: 1; max-width: 900px; margin: 30px auto; padding: 0 15px 50px; }
+    #homeContent {
+      text-align: center;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      color: #4b0082;
+    }
+
+    .company-section {
+      display: none;
+      border: 3px solid #6a0dad;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(106,13,173,0.3);
+      background: #f9f7ff;
+      color: #4b0082;
+    }
+    .company-section.active { display: block; }
+    .company-section h2 { margin-top: 0; margin-bottom: 8px; color: #6a0dad; }
+    .company-section table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .company-section th, .company-section td {
+      border: 1px solid #a569bd;
+      padding: 10px 8px;
+      text-align: left;
+    }
+    .company-section th { background: #6a0dad; color: white; }
+    .company-section button {
+      background: #6a0dad;
+      border: none;
+      color: white;
+      padding: 12px 22px;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .company-section button:hover { background: #4b0082; }
+
+    .job-logo {
+      display: block;
+      margin: 40px auto 10px;
+      width: 100px;
+      cursor: pointer;
+    }
+    .click-text {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #4b0082;
+    }
+
+    #modalOverlay {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(75,0,130,0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    #applicationForm {
+      background: white;
+      color: #4b0082;
+      max-width: 600px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 30px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .close-btn {
+      position: absolute;
+      top: 15px; right: 20px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #6a0dad;
+      cursor: pointer;
+    }
+
+    form .form-group { margin-bottom: 15px; }
+    form label { display: block; font-weight: 600; margin-bottom: 5px; }
+    form input, form select, form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 2px solid #a569bd;
+      border-radius: 6px;
+      color: #4b0082;
+    }
+    form input[type="submit"] {
+      background: #6a0dad;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    form input[type="submit"]:hover { background: #4b0082; }
+
+    #stateSuggestions {
+      position: absolute;
+      background: white;
+      border: 2px solid #a569bd;
+      border-top: none;
+      max-height: 140px;
+      overflow-y: auto;
+      width: calc(100% - 24px);
+      color: #4b0082;
+      display: none;
+      z-index: 10000;
+    }
+    #stateSuggestions div {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    #stateSuggestions div:hover {
+      background: #6a0dad;
+      color: white;
+    }
+
+    #successBanner {
+      display: none;
+      position: fixed;
+      bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      background: #4b0082;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      font-size: 1rem;
+      z-index: 10001;
+      animation: fadeInOut 5s forwards;
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      10%,90% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Job Website</h1>
+    <p>Welcome to your gateway to exciting career opportunities!</p>
+  </header>
+
+  <nav>
+    <button class="active" data-company="home">Home</button>
+    <button data-company="Infosys">Infosys</button>
+    <button data-company="TCS">TCS</button>
+    <button data-company="Accenture">Accenture</button>
+    <button data-company="Tech Mahindra">Tech Mahindra</button>
+    <button data-company="HCLTech">HCLTech</button>
+  </nav>
+
+  <main>
+    <!-- Home Section -->
+    <section id="homeContent" class="active">
+      <p>“Your dream job is just a click away. Explore, apply, and grow with the best companies in the industry.”</p>
+      <img src="https://cdn-icons-png.flaticon.com/512/2919/2919600.png"
+           alt="Job Logo" class="job-logo"
+           title="Visit Job Portal"
+           onclick="window.open('https://www.indeed.com', '_blank')" />
+      <div class="click-text">Click Here</div>
+    </section>
+
+    <!-- Company Sections -->
+    <section id="Infosys" class="company-section">
+      <h2>Infosys</h2>
+      <p>Infosys provides next-generation digital services and consulting.</p>
+      <table>
+        <tr><th>Role</th><th>Salary (LPA)</th></tr>
+        <tr><td>Fresher</td><td>₹3.6 – ₹6</td></tr>
+        <tr><td>Developer</td><td>₹5 – ₹12</td></tr>
+        <tr><td>Analyst</td><td>₹8 – ₹15</td></tr>
+      </table>
+      <button onclick="openForm('Infosys')">Apply Now</button>
+    </section>
+
+    <section id="TCS" class="company-section">
+      <h2>TCS</h2>
+      <p>Tata Consultancy Services is a global leader in IT services.</p>
+      <table>
+        <tr><th>Role</th><th>Salary (LPA)</th></tr>
+        <tr><td>Fresher</td><td>₹3.5 – ₹5.5</td></tr>
+        <tr><td>Developer</td><td>₹4.5 – ₹10</td></tr>
+        <tr><td>Analyst</td><td>₹7 – ₹14</td></tr>
+      </table>
+      <button onclick="openForm('TCS')">Apply Now</button>
+    </section>
+
+    <section id="Accenture" class="company-section">
+      <h2>Accenture</h2>
+      <p>Accenture is a leading global professional services company.</p>
+      <table>
+        <tr><th>Role</th><th>Salary (LPA)</th></tr>
+        <tr><td>Fresher</td><td>₹4 – ₹7</td></tr>
+        <tr><td>Developer</td><td>₹6 – ₹13</td></tr>
+        <tr><td>Consultant</td><td>₹10 – ₹20</td></tr>
+      </table>
+      <button onclick="openForm('Accenture')">Apply Now</button>
+    </section>
+
+    <section id="Tech Mahindra" class="company-section">
+      <h2>Tech Mahindra</h2>
+      <p>Tech Mahindra offers innovative and customer-centric IT services.</p>
+      <table>
+        <tr><th>Role</th><th>Salary (LPA)</th></tr>
+        <tr><td>Fresher</td><td>₹3 – ₹5</td></tr>
+        <tr><td>Engineer</td><td>₹4.5 – ₹9</td></tr>
+        <tr><td>Architect</td><td>₹12 – ₹22</td></tr>
+      </table>
+      <button onclick="openForm('Tech Mahindra')">Apply Now</button>
+    </section>
+
+    <section id="HCLTech" class="company-section">
+      <h2>HCLTech</h2>
+      <p>HCLTech is a global technology company with innovative solutions.</p>
+      <table>
+        <tr><th>Role</th><th>Salary (LPA)</th></tr>
+        <tr><td>Fresher</td><td>₹3 – ₹6</td></tr>
+        <tr><td>Developer</td><td>₹5 – ₹11</td></tr>
+        <tr><td>Manager</td><td>₹14 – ₹25</td></tr>
+      </table>
+      <button onclick="openForm('HCLTech')">Apply Now</button>
+    </section>
+  </main>
+
+  <!-- Modal Form -->
+  <div id="modalOverlay">
+    <div id="applicationForm">
+      <span class="close-btn" onclick="closeForm()">&times;</span>
+      <h2 id="formTitle">Job Application</h2>
+      <form id="applyForm" onsubmit="submitApplication(event)">
+        <input type="hidden" id="companyField" name="company" />
+
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input id="fullName" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input id="email" type="email" required />
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone *</label>
+          <input id="phone" type="tel" required pattern="[0-9]{10,15}" />
+        </div>
+        <div class="form-group">
+          <label for="graduation">Graduation *</label>
+          <input id="graduation" required />
+        </div>
+        <div class="form-group">
+          <label for="degreeSpec">Degree Specialisation *</label>
+          <select id="degreeSpec" required>
+            <option value="">Select</option>
+            <option>CSE</option>
+            <option>IT</option>
+            <option>AIML</option>
+            <option>AI&DS</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="passedYear">Passed Out Year *</label>
+          <input id="passedYear" type="number" required />
+        </div>
+        <div class="form-group">
+          <label for="college">College *</label>
+          <input id="college" required />
+        </div>
+        <div class="form-group" style="position:relative;">
+          <label for="state">State *</label>
+          <input id="state" autocomplete="off" required />
+          <div id="stateSuggestions"></div>
+        </div>
+        <div class="form-group">
+          <label for="city">City *</label>
+          <input id="city" required />
+        </div>
+        <div class="form-group">
+          <label for="jobRole">Job Role *</label>
+          <select id="jobRole" required>
+            <option value="">Select</option>
+            <option>Fresher</option>
+            <option>Developer</option>
+            <option>Analyst</option>
+            <option>Engineer</option>
+            <option>Architect</option>
+            <option>Consultant</option>
+            <option>Manager</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="experience">Experienced? *</label>
+          <select id="experience" required>
+            <option value="">Select</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="skills">Skills *</label>
+          <input id="skills" required />
+        </div>
+        <input type="submit" value="Submit Application" />
+      </form>
+    </div>
+  </div>
+
+  <div id="successBanner"></div>
+
+  <script>
+    const navButtons = document.querySelectorAll("nav button");
+    const sections = document.querySelectorAll("main section");
+    const formOverlay = document.getElementById("modalOverlay");
+    const formCompany = document.getElementById("companyField");
+    const formTitle = document.getElementById("formTitle");
+    const applyForm = document.getElementById("applyForm");
+    const successBanner = document.getElementById("successBanner");
+
+    navButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        navButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        sections.forEach(s => s.classList.remove("active"));
+
+        const target = btn.getAttribute("data-company");
+        if (target === "home")
+          document.getElementById("homeContent").classList.add("active");
+        else
+          document.getElementById(target).classList.add("active");
+      });
+    });
+
+    function openForm(company) {
+      formOverlay.style.display = "flex";
+      formCompany.value = company;
+      formTitle.textContent = `Apply for ${company}`;
+    }
+
+    function closeForm() {
+      formOverlay.style.display = "none";
+      applyForm.reset();
+    }
+
+    function submitApplication(e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      closeForm();
+      successBanner.textContent = `✅ Thank you for applying! We will contact you at ${email} with updates.`;
+      successBanner.style.display = "block";
+      setTimeout(() => { successBanner.style.display = "none"; }, 5000);
+    }
+
+    // Autocomplete for states
+    const stateInput = document.getElementById("state");
+    const suggestionsBox = document.getElementById("stateSuggestions");
+    const states = [
+      "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh",
+      "Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka",
+      "Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram",
+      "Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu",
+      "Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal",
+      "Delhi","Jammu and Kashmir"
+    ];
+
+    stateInput.addEventListener("input", () => {
+      const query = stateInput.value.toLowerCase();
+      suggestionsBox.innerHTML = "";
+      if (!query) { suggestionsBox.style.display = "none"; return; }
+
+      const filtered = states.filter(s => s.toLowerCase().includes(query));
+      if (filtered.length) {
+        filtered.forEach(st => {
+          const div = document.createElement("div");
+          div.textContent = st;
+          div.onclick = () => {
+            stateInput.value = st;
+            suggestionsBox.style.display = "none";
+          };
+          suggestionsBox.appendChild(div);
+        });
+        suggestionsBox.style.display = "block";
+      } else {
+        suggestionsBox.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
